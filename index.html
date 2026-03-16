@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平面直角坐标系闯关游戏</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --sub: #475569;
+      --primary: #2563eb;
+      --primary-2: #1d4ed8;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --line: #dbe4ee;
+      --soft: #eef4ff;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, #f8fbff 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #dbeafe, #ffffff);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.12);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 38px;
+      color: #0f172a;
+    }
+    .hero p {
+      margin: 8px 0;
+      color: var(--sub);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .hero-panel {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid #d7e6ff;
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .main {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .tag {
+      font-size: 13px;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .question-box {
+      background: #f8fbff;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .question-box h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #0f172a;
+    }
+    .question-box p {
+      margin: 8px 0;
+      color: var(--sub);
+      line-height: 1.75;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .choice {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .choice:hover { border-color: #93c5fd; transform: translateY(-1px); }
+    .choice.correct { background: #ecfdf5; border-color: #86efac; color: #166534; }
+    .choice.wrong { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-light { background: #eef2ff; color: #334155; }
+    .btn-light:hover { background: #e0e7ff; }
+    .btn-warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+    .feedback {
+      min-height: 56px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.7;
+      background: #f8fafc;
+      border: 1px dashed var(--line);
+      color: var(--sub);
+    }
+    .feedback.good { background: #ecfdf5; border-color: #86efac; color: #166534; }
+    .feedback.bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .feedback.warn { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .mini-card {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .mini-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .mini-card p, .mini-card li { margin: 6px 0; color: var(--sub); }
+    .mission-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .canvas-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+    canvas {
+      width: 100%;
+      max-width: 520px;
+      display: block;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #dbe4ee;
+    }
+    .click-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed var(--line);
+      color: var(--sub);
+      font-size: 14px;
+    }
+    .hidden { display: none; }
+    .footer {
+      margin-top: 20px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 20px;
+      padding: 16px 18px;
+      line-height: 1.75;
+    }
+    @media (max-width: 900px) {
+      .hero, .main { grid-template-columns: 1fr; }
+      .board-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="badge">互动练习 · 更严谨的做题游戏版</div>
+        <h1>平面直角坐标系闯关游戏</h1>
+        <p>这个版本按考试思路重做：每题 <strong>1 分</strong>，不在图中直接泄露答案；第一题改为<strong>在坐标系上点击作答</strong>；平移题、图形题不再提前把结果画出来。</p>
+        <p>玩法：读题 → 作答 → 看解析 → 下一题。适合课堂投屏，也适合学生独立训练。</p>
+      </div>
+      <div class="hero-panel">
+        <div class="stats">
+          <div class="stat"><div>当前得分</div><div class="num" id="score">0</div></div>
+          <div class="stat"><div>当前题号</div><div class="num" id="level">1</div></div>
+          <div class="stat"><div>总题数</div><div class="num" id="total">8</div></div>
+          <div class="stat"><div>已答题数</div><div class="num" id="done">0</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <div class="card">
+        <div class="panel-title">
+          <h2>题目区</h2>
+          <span class="tag" id="typeTag">基础描点</span>
+        </div>
+        <div class="question-box">
+          <h3 id="questionTitle">题目加载中...</h3>
+          <p id="questionText"></p>
+          <div class="choices" id="choices"></div>
+          <div class="click-tip hidden" id="clickTip">请直接在下方坐标系中点击你认为正确的位置，然后点击“提交答案”。</div>
+          <div class="feedback" id="feedback">请选择一个答案开始作答。</div>
+          <div class="controls">
+            <button class="btn-warn hidden" id="submitCanvasBtn">提交答案</button>
+            <button class="btn-primary" id="nextBtn">下一题</button>
+            <button class="btn-light" id="restartBtn">重新开始</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="plane" width="520" height="400"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-title">
+          <h2>命题说明</h2>
+          <span class="tag">教师视角</span>
+        </div>
+        <div class="board-grid">
+          <div class="mini-card">
+            <h3>本版修正</h3>
+            <ul class="mission-list">
+              <li>每题 1 分，不设连击加分</li>
+              <li>第一题改为图上点击作答</li>
+              <li>第4、5题不再提前画出答案</li>
+              <li>画布仅提供必要信息，不做答案提示</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h3>考查内容</h3>
+            <ul class="mission-list">
+              <li>根据坐标描点</li>
+              <li>由点的位置写坐标</li>
+              <li>象限判断</li>
+              <li>平移后的坐标变化</li>
+              <li>情境中的位置描述</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h3>作答提醒</h3>
+            <p>写坐标时记住：<strong>先横后纵</strong></p>
+            <p>平移时记住：<strong>左右改 x，上下改 y</strong></p>
+            <p>方向题先判断横向，再判断纵向</p>
+          </div>
+          <div class="mini-card">
+            <h3>适用场景</h3>
+            <p>适合课堂投屏闯关、平板练习、课后巩固。后续还可以增加随机题库、输入框作答和错题重练。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <strong>说明：</strong>综合素养题应结合具体情境。本页保留了校园、公园等场景，但避免在图中直接给出结论，确保学生是真正思考后作答。
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        mode: 'canvas-click',
+        type: '基础描点',
+        title: '第1题：描点作答',
+        text: '已知点 A 的坐标是 (2, 3)，请在下方直角坐标系中点击点 A 的位置。',
+        answer: [2, 3],
+        explain: '点 A(2,3) 表示先向右 2 个单位，再向上 3 个单位。',
+        draw() { drawGrid(); }
+      },
+      {
+        mode: 'choice',
+        type: '由点写坐标',
+        title: '第2题：观察写坐标',
+        text: '图中给出了点 B 的位置，请写出点 B 的坐标。',
+        options: ['(-2, -1)', '(-1, -2)', '(2, -1)', '(-2, 1)'],
+        answer: 0,
+        explain: '点在原点左边 2 格、下方 1 格，所以坐标是 (-2,-1)。',
+        draw() { drawGrid(); drawOnlyPoint(-2, -1, 'B'); }
+      },
+      {
+        mode: 'choice',
+        type: '象限判断',
+        title: '第3题：象限判断',
+        text: '点 C(-3, 4) 在哪个象限？',
+        options: ['第一象限', '第二象限', '第三象限', '第四象限'],
+        answer: 1,
+        explain: '因为 x<0，y>0，所以点 C 在第二象限。',
+        draw() { drawGrid(); }
+      },
+      {
+        mode: 'choice',
+        type: '平移',
+        title: '第4题：平移规律',
+        text: '点 D(1, -2) 向右平移 3 个单位，再向上平移 4 个单位，所得点的坐标是？',
+        options: ['(4, 2)', '(4, -6)', '(-2, 2)', '(3, 2)'],
+        answer: 0,
+        explain: '向右平移 3 个单位，x 由 1 变为 4；向上平移 4 个单位，y 由 -2 变为 2。',
+        draw() { drawGrid(); drawOnlyPoint(1, -2, 'D'); }
+      },
+      {
+        mode: 'choice',
+        type: '图形坐标',
+        title: '第5题：正方形顶点',
+        text: '一个边平行于坐标轴的正方形，一个顶点在原点，边长为 3。下列哪组可能是它的另外三个顶点？',
+        options: ['(3,0)、(3,3)、(0,3)', '(0,3)、(3,0)、(3,1)', '(3,3)、(-3,0)、(0,3)', '(3,0)、(0,-3)、(3,-3)'],
+        answer: 0,
+        explain: '边长为 3 且边平行于坐标轴，从原点出发时，可得到 (3,0)、(3,3)、(0,3)。',
+        draw() { drawGrid(); markOriginOnly(); }
+      },
+      {
+        mode: 'choice',
+        type: '情境定位',
+        title: '第6题：校园地图',
+        text: '以校门为原点，向东为 x 轴正方向，向北为 y 轴正方向。图书馆在原点东 4 米、北 2 米处，它的坐标是？',
+        options: ['(4, 2)', '(2, 4)', '(-4, 2)', '(4, -2)'],
+        answer: 0,
+        explain: '向东对应 x 正方向，向北对应 y 正方向，所以坐标是 (4,2)。',
+        draw() { drawGrid(); }
+      },
+      {
+        mode: 'choice',
+        type: '方向与距离',
+        title: '第7题：相对位置',
+        text: '若游乐场在喷泉的东北方向，从喷泉出发向东走 3 个单位、再向北走 3 个单位可以到达游乐场。下面描述最贴切的是？',
+        options: ['东北方向，相对变化可表示为 (3,3)', '西北方向，距离为3', '东南方向，距离为6', '正东方向，距离为3'],
+        answer: 0,
+        explain: '横向向东、纵向向北都增加，所以是东北方向；相对位置变化可表示为 (3,3)。',
+        draw() { drawGrid(); drawContextHint(); }
+      },
+      {
+        mode: 'choice',
+        type: '综合素养',
+        title: '第8题：公园服务点',
+        text: '公园服务站 P(-1, 3) 向右平移 5 个单位，再向下平移 2 个单位后得到 P′。P′ 的坐标是？',
+        options: ['(4, 1)', '(6, 5)', '(-6, 1)', '(4, 5)'],
+        answer: 0,
+        explain: 'x = -1 + 5 = 4，y = 3 - 2 = 1，所以 P′ 的坐标是 (4,1)。',
+        draw() { drawGrid(); drawOnlyPoint(-1, 3, 'P'); }
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let done = 0;
+    let answered = false;
+    let selectedCanvasPoint = null;
+
+    const scoreEl = document.getElementById('score');
+    const levelEl = document.getElementById('level');
+    const doneEl = document.getElementById('done');
+    const typeTag = document.getElementById('typeTag');
+    const questionTitle = document.getElementById('questionTitle');
+    const questionText = document.getElementById('questionText');
+    const choicesBox = document.getElementById('choices');
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const submitCanvasBtn = document.getElementById('submitCanvasBtn');
+    const clickTip = document.getElementById('clickTip');
+
+    const canvas = document.getElementById('plane');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const ox = W / 2;
+    const oy = H / 2;
+    const unit = 35;
+
+    document.getElementById('total').textContent = questions.length;
+
+    function updateStats() {
+      scoreEl.textContent = score;
+      levelEl.textContent = current + 1;
+      doneEl.textContent = done;
+    }
+
+    function setFeedback(text, cls = '') {
+      feedback.className = 'feedback' + (cls ? ' ' + cls : '');
+      feedback.textContent = text;
+    }
+
+    function resetCanvasInteraction() {
+      selectedCanvasPoint = null;
+      submitCanvasBtn.classList.add('hidden');
+      clickTip.classList.add('hidden');
+      canvas.style.cursor = 'default';
+    }
+
+    function renderQuestion() {
+      answered = false;
+      resetCanvasInteraction();
+      const q = questions[current];
+      typeTag.textContent = q.type;
+      questionTitle.textContent = q.title;
+      questionText.textContent = q.text;
+      choicesBox.innerHTML = '';
+      nextBtn.textContent = current === questions.length - 1 ? '查看成绩' : '下一题';
+      if (q.mode === 'choice') {
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice';
+          btn.textContent = String.fromCharCode(65 + i) + '. ' + opt;
+          btn.onclick = () => choose(i, btn);
+          choicesBox.appendChild(btn);
+        });
+        setFeedback('请选择一个答案开始作答。');
+      } else {
+        clickTip.classList.remove('hidden');
+        submitCanvasBtn.classList.remove('hidden');
+        canvas.style.cursor = 'crosshair';
+        setFeedback('请先在坐标系中点击位置，再提交答案。', 'warn');
+      }
+      q.draw();
+      updateStats();
+    }
+
+    function choose(index, btnEl) {
+      if (answered) return;
+      answered = true;
+      done += 1;
+      const q = questions[current];
+      const all = document.querySelectorAll('.choice');
+      all.forEach((b, i) => {
+        if (i === q.answer) b.classList.add('correct');
+      });
+      if (index === q.answer) {
+        btnEl.classList.add('correct');
+        score += 1;
+        setFeedback('回答正确。' + q.explain, 'good');
+      } else {
+        btnEl.classList.add('wrong');
+        setFeedback('回答错误。' + q.explain, 'bad');
+      }
+      afterAnswer();
+    }
+
+    function submitCanvasAnswer() {
+      if (answered) return;
+      if (!selectedCanvasPoint) {
+        setFeedback('你还没有点击坐标点。', 'warn');
+        return;
+      }
+      answered = true;
+      done += 1;
+      const q = questions[current];
+      const ok = selectedCanvasPoint[0] === q.answer[0] && selectedCanvasPoint[1] === q.answer[1];
+      if (ok) {
+        score += 1;
+        setFeedback('回答正确。' + q.explain, 'good');
+      } else {
+        setFeedback('回答错误。正确位置是 (' + q.answer[0] + ',' + q.answer[1] + ')。' + q.explain, 'bad');
+      }
+      showAnswerPoint(q.answer[0], q.answer[1]);
+      afterAnswer();
+    }
+
+    function afterAnswer() {
+      canvas.style.cursor = 'default';
+      submitCanvasBtn.disabled = true;
+      updateStats();
+    }
+
+    nextBtn.onclick = () => {
+      if (current < questions.length - 1) {
+        current += 1;
+        submitCanvasBtn.disabled = false;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    };
+
+    restartBtn.onclick = () => {
+      current = 0;
+      score = 0;
+      done = 0;
+      answered = false;
+      selectedCanvasPoint = null;
+      submitCanvasBtn.disabled = false;
+      renderQuestion();
+    };
+
+    submitCanvasBtn.onclick = submitCanvasAnswer;
+
+    canvas.addEventListener('click', (e) => {
+      const q = questions[current];
+      if (q.mode !== 'canvas-click' || answered) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const x = Math.round((sx - ox) / unit);
+      const y = Math.round((oy - sy) / unit);
+      selectedCanvasPoint = [x, y];
+      q.draw();
+      drawSelectedPoint(x, y);
+      setFeedback('你选择了 (' + x + ',' + y + ')，点击“提交答案”完成作答。', 'warn');
+    });
+
+    function showResult() {
+      typeTag.textContent = '完成';
+      questionTitle.textContent = '闯关完成';
+      questionText.textContent = '你已经完成全部题目。可以重新开始，也可以继续扩展成更多题目的题库版本。';
+      choicesBox.innerHTML = '';
+      clickTip.classList.add('hidden');
+      submitCanvasBtn.classList.add('hidden');
+      let comment = '继续巩固基础题。';
+      if (score === questions.length) comment = '满分，说明坐标、平移和情境定位掌握得很好。';
+      else if (score >= 6) comment = '整体不错，再加强细节辨析会更稳。';
+      setFeedback('最终得分：' + score + ' / ' + questions.length + '。' + comment, 'good');
+      drawCelebration();
+      updateStats();
+    }
+
+    function drawGrid() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#e5e7eb';
+      for (let x = ox % unit; x <= W; x += unit) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = oy % unit; y <= H; y += unit) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, oy);
+      ctx.lineTo(W, oy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ox, 0);
+      ctx.lineTo(ox, H);
+      ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.font = '14px Microsoft YaHei';
+      ctx.fillText('x', W - 18, oy - 8);
+      ctx.fillText('y', ox + 8, 16);
+      ctx.fillText('O', ox + 6, oy + 16);
+      for (let i = -6; i <= 6; i++) {
+        if (i !== 0) {
+          ctx.fillText(i, ox + i * unit - 5, oy + 18);
+          ctx.fillText(i, ox + 8, oy - i * unit + 5);
+        }
+      }
+    }
+
+    function toCanvas(x, y) {
+      return [ox + x * unit, oy - y * unit];
+    }
+
+    function drawDot(x, y, color = '#2563eb', r = 5) {
+      const [cx, cy] = toCanvas(x, y);
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawLabel(x, y, label, color = '#334155') {
+      const [cx, cy] = toCanvas(x, y);
+      ctx.fillStyle = color;
+      ctx.font = '14px Microsoft YaHei';
+      ctx.fillText(label, cx + 8, cy - 8);
+    }
+
+    function drawOnlyPoint(x, y, label) {
+      drawDot(x, y, '#2563eb');
+      drawLabel(x, y, label);
+    }
+
+    function drawSelectedPoint(x, y) {
+      drawDot(x, y, '#f59e0b', 6);
+      drawLabel(x, y, '你选的位置', '#9a3412');
+    }
+
+    function showAnswerPoint(x, y) {
+      drawDot(x, y, '#16a34a', 6);
+      drawLabel(x, y, '正确位置', '#166534');
+    }
+
+    function markOriginOnly() {
+      drawDot(0, 0, '#2563eb');
+      drawLabel(0, 0, '已知顶点');
+    }
+
+    function drawContextHint() {
+      drawDot(0, 0, '#2563eb');
+      drawLabel(0, 0, '喷泉');
+      ctx.fillStyle = '#475569';
+      ctx.font = '15px Microsoft YaHei';
+      ctx.fillText('请根据题意判断相对位置，不在图中标出终点。', 80, 36);
+    }
+
+    function drawCelebration() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#2563eb';
+      ctx.font = 'bold 34px Microsoft YaHei';
+      ctx.fillText('闯关完成', W / 2 - 78, 120);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '22px Microsoft YaHei';
+      ctx.fillText('最终得分：' + score + ' / ' + questions.length, W / 2 - 92, 180);
+      ctx.fillStyle = '#f59e0b';
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.arc(70 + i * 55, 260 + (i % 2) * 12, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
